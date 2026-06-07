@@ -1,4 +1,5 @@
 # ComLang
+```mermaid
 classDiagram
     class Main {
         +main(String[]) void
