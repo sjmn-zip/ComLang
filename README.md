@@ -149,10 +149,11 @@ classDiagram
     Monster <|-- Orc
     Monster <|-- Troll
     Door <|-- RegularDoor
-    Door <|— MasterDoor
+    Door <|-- MasterDoor
     Collectible <|.. Weapon
     Collectible <|.. Potion
     Collectible <|.. Key
+```
 
 ## Gameplay
 
