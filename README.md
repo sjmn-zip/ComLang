@@ -331,3 +331,71 @@ one public class per file.
 ## Acknowledgments
 
 Final team project, ITM, SeoulTech
+
+## Optional: Unicode Display Mode
+
+The game renders in plain ASCII by default, which already satisfies the UI
+requirement. The specification also permits an optional Unicode look (e.g., hero ☺,
+strong sword ⚔). You can switch the on-screen glyphs to Unicode **without touching
+any game logic or save files**.
+
+The trick is to keep two concerns separate:
+
+- `getSymbol()` returns the **ASCII** character used for CSV saving/loading — leave it
+  unchanged so `RoomLoader` and `SaveManager` keep working.
+- A new, display-only `getGlyph()` returns what is actually drawn on screen.
+
+**1. Add a display glyph to `GameObject`** (defaults to the ASCII symbol):
+
+```java
+public abstract class GameObject {
+    private final char symbol;                  // ASCII, used for save/load
+    protected GameObject(char symbol) { this.symbol = symbol; }
+    public char getSymbol() { return symbol; }  // unchanged
+
+    // Display-only. Defaults to the save symbol; override to use Unicode.
+    public char getGlyph() { return symbol; }
+}
+```
+
+**2. Override `getGlyph()` only on the classes you want to decorate:**
+
+```java
+// StrongSword
+@Override public char getGlyph() { return '⚔'; }   // U+2694
+
+// MinorFlask / BigFlask
+@Override public char getGlyph() { return '♥'; }   // U+2665
+
+// Goblin / Orc / Troll
+@Override public char getGlyph() { return '☻'; }   // U+263B
+```
+
+**3. Draw with the glyph in `Room.render()`** (and draw the hero as ☺):
+
+```java
+if (r == heroRow && c == heroCol) {
+    ch = '☺';                       // hero: @ -> U+263A
+} else if (grid[r][c] != null) {
+    ch = grid[r][c].getGlyph();     // was getSymbol()
+} else {
+    ch = ' ';
+}
+```
+
+Mapping used above:
+
+| Element | ASCII | Unicode |
+| --- | --- | --- |
+| Hero | `@` | ☺ (U+263A) |
+| Strong Sword | `X` | ⚔ (U+2694) |
+| Potion | `m` / `B` | ♥ (U+2665) |
+| Monster | `G` / `O` / `T` | ☻ (U+263B) |
+
+Notes:
+
+- `getSymbol()`, the CSV format, and every game rule are untouched — only what is
+  drawn changes, so saving and loading still use ASCII.
+- These glyphs fit in a Java `char` (Basic Multilingual Plane). For characters outside
+  the BMP (most emoji), change the glyph type from `char` to `String`.
+- The terminal must use a UTF-8 locale to display the glyphs correctly.
